@@ -1,0 +1,8 @@
+/*.pdf
+/*.epub
+/.venv/
+/.DS_Store
+/site/
+/build/
+/fonts/
+__pycache__/

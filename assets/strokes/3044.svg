@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+Stroke-order diagram derived from KanjiVG (r20260714).
+Copyright (C) 2009-2011 Ulrich Apel. Licensed under CC BY-SA 3.0:
+https://creativecommons.org/licenses/by-sa/3.0/  Source: http://kanjivg.tagaini.net
+Modified: strokes split into numbered frames. This file is distributed under the same licence.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 218 109" width="218" height="109"><g fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><g transform="translate(0 0)"><rect x="1" y="1" width="107" height="107" fill="none" stroke="#c8ced6" stroke-width="1" stroke-dasharray="3 3"/><path d="M21.5,29.66c2.01,2.17,2.61,4.68,2.17,7.43c-3.09,19.16-1.03,32.01,7.93,41.45c6.12,6.45,6.26,3.14,7.04-5.21" stroke="#c0392b"/><text x="15.0" y="27.1" fill="#c0392b" stroke="none" font-size="10" font-family="sans-serif" font-weight="bold">1</text></g><g transform="translate(109 0)"><rect x="1" y="1" width="107" height="107" fill="none" stroke="#c8ced6" stroke-width="1" stroke-dasharray="3 3"/><path d="M21.5,29.66c2.01,2.17,2.61,4.68,2.17,7.43c-3.09,19.16-1.03,32.01,7.93,41.45c6.12,6.45,6.26,3.14,7.04-5.21" stroke="#9aa5b1"/><path d="M72.96,36.51c9.44,8.05,17.79,18.82,18.41,33.83" stroke="#c0392b"/><text x="62.2" y="32.9" fill="#c0392b" stroke="none" font-size="10" font-family="sans-serif" font-weight="bold">2</text></g></g></svg>

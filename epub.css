@@ -1,0 +1,40 @@
+@font-face { font-family: "BookSans"; src: url("../fonts/BookSans-Regular.ttf"); font-weight: normal; font-style: normal; }
+@font-face { font-family: "BookSans"; src: url("../fonts/BookSans-Bold.ttf"); font-weight: bold; font-style: normal; }
+@font-face { font-family: "BookSans"; src: url("../fonts/BookSans-Italic.ttf"); font-weight: normal; font-style: italic; }
+@font-face { font-family: "BookSans"; src: url("../fonts/BookSans-BoldItalic.ttf"); font-weight: bold; font-style: italic; }
+@font-face { font-family: "BookSansJP"; src: url("../fonts/BookSansJP-Regular.ttf"); font-weight: normal; }
+@font-face { font-family: "BookSansJP"; src: url("../fonts/BookSansJP-Bold.ttf"); font-weight: bold; }
+
+body { font-family: "BookSans", "BookSansJP", sans-serif; line-height: 1.45; margin: 0 4%; }
+h1 { font-size: 1.5em; margin: 0.8em 0 0.3em; }
+h1 .subtitle { display: block; font-size: 0.7em; font-weight: normal; margin-top: 0.2em; }
+h1.part { font-size: 1.3em; text-align: center; margin: 1.5em 0 0.5em; }
+h2 { font-size: 1.3em; margin: 1.2em 0 0.6em; padding: 0.2em 0.4em; background: #f3f5f9; border-left: 0.25em solid #c0392b; page-break-after: avoid; }
+h3 { font-size: 1.1em; margin: 1.2em 0 0.4em; page-break-after: avoid; }
+h4 { font-size: 1em; margin: 1em 0 0.3em; page-break-after: avoid; }
+p, li { margin: 0.4em 0; }
+table { border-collapse: collapse; width: 100%; margin: 0.6em 0; font-size: 0.9em; }
+th, td { border: 1px solid #b8c4d0; padding: 0.25em 0.4em; vertical-align: top; text-align: left; }
+th { background: #2b3a67; color: #fff; }
+tr { page-break-inside: avoid; }
+.build-timestamp { font-size: 0.8em; color: #687786; }
+nav#toc ol { list-style: none; padding-left: 0.5em; }
+.culture, .note, .warn, .recap, .cando, .exercise { margin: 0.8em 0; padding: 0 0.7em; }
+.culture { background: #fbf4e7; border-left: 4px solid #c98a2b; }
+.note { background: #eef3fa; border-left: 4px solid #5b7fb3; }
+.warn { background: #fdeeee; border-left: 4px solid #c0392b; }
+.recap { background: #eef7f0; border-left: 4px solid #4e9a63; }
+.cando { background: #f1f0fa; border-left: 4px solid #7a6cc4; }
+.cando ul { list-style: none; padding-left: 0; }
+.cando li::before { content: ""; display: inline-block; width: .6em; height: .6em; border: 1px solid currentColor; margin-right: .5em; }
+.exercise { border: 1px solid #b8c4d0; }
+.dialogue { margin: 0.8em 0; padding-left: 0.7em; border-left: 2px solid #b8c4d0; }
+.kana-grid { margin: 0.8em 0; }
+.kana-card { display: inline-block; vertical-align: top; width: 30%; margin: 0 1% 0.6em; border: 1px solid #b8c4d0; padding: 0.3em; text-align: center; }
+.kana-card p { margin: 0; }
+.kana-card p:nth-child(1) { font-size: 2em; line-height: 1.1; color: #2b3a67; }
+.kana-card p:nth-child(2) { font-weight: bold; color: #c0392b; }
+.kana-card img { max-width: 100%; height: auto; }
+.big { font-size: 1.8em; }
+ruby rt { font-size: .55em; }
+img.mnemo { width: 31%; height: auto; margin: .2em 1% .2em 0; vertical-align: top; }
