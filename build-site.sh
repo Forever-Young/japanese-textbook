@@ -10,6 +10,7 @@ mkdir -p "$OUTDIR/assets"
 cp "$ROOT/site.css" "$OUTDIR/site.css"
 cp "$ROOT/Japanese textbook.pdf" "$ROOT/Japanese textbook.epub" "$OUTDIR/" 2>/dev/null || true
 cp "$ROOT/favicon.svg" "$ROOT/favicon-48.png" "$ROOT/apple-touch-icon.png" "$OUTDIR/"
+cp "$ROOT/og-image.png" "$OUTDIR/"
 cp -R "$ROOT/assets/strokes" "$OUTDIR/assets/strokes"
 cp -R "$ROOT/assets/mnemonics" "$OUTDIR/assets/mnemonics"
 "$PY" "$ROOT/scripts/subset-fonts.py" "$BOOK" "$OUTDIR/fonts" woff2
