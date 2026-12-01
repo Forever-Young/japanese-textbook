@@ -21,8 +21,8 @@ rm "$OUTDIR/.asset-v"
 
 # Full-text search index (Pagefind). Optional: without it the search box is hidden.
 if command -v npx >/dev/null 2>&1; then
-  npx --yes pagefind@1.3.0 --site "$OUTDIR" --output-path "$OUTDIR/pagefind-$V" --force-language ru \
-    && npx --yes pagefind@1.3.0 --site "$JA_DIR" --output-path "$OUTDIR/pagefind-ja-$V" --force-language ja \
+  npx --yes pagefind@1.6.0 --site "$OUTDIR" --output-path "$OUTDIR/pagefind-$V" --force-language ru \
+    && npx --yes pagefind@1.6.0 --site "$JA_DIR" --output-path "$OUTDIR/pagefind-ja-$V" --force-language ja \
     || echo "Pagefind failed; the site works without search." >&2
 else
   echo "npx not found; skipping the search index." >&2
