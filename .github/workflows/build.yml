@@ -51,7 +51,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release create "$RELEASE_TAG" "Japanese textbook.pdf" "Japanese textbook.epub" --verify-tag --title "$RELEASE_TAG" --generate-notes
+        run: bash scripts/publish-release.sh "$RELEASE_TAG" "Japanese textbook"
 
       - name: Rebuild Pages with the release tag
         if: startsWith(github.ref, 'refs/tags/v')
