@@ -14,6 +14,8 @@ fi
 if [ ! -f "$ROOT/fonts/NotoSansJP-Regular.ttf" ]; then
   "$PY" "$ROOT/scripts/fetch-fonts.py"
 fi
+REFERENCE_VERSION="$(bash "$ROOT/scripts/version.sh")"
+export REFERENCE_VERSION
 export JAPANESE_BOOK_BUILT_AT="$(TZ=Europe/Madrid date '+%d.%m.%Y %H:%M:%S %Z')"
 BOOK="$ROOT/build/book.md"
 "$PY" "$ROOT/scripts/assemble.py" "$BOOK" >/dev/null

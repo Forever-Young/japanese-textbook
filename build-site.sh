@@ -3,7 +3,7 @@ set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/scripts/env.sh"
 OUTDIR="${1:-$ROOT/site}"
 
-VERSION="$(git -C "$ROOT" describe --tags --always 2>/dev/null || echo dev)"
+VERSION="$REFERENCE_VERSION"
 BUILT_DATE="$(TZ=Europe/Madrid date '+%d.%m.%Y')"
 rm -rf "$OUTDIR"
 mkdir -p "$OUTDIR/assets"

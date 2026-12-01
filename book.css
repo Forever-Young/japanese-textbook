@@ -14,7 +14,7 @@
 :root { --ink: #232b38; --accent: #2b3a67; --red: #c0392b; --line: #cbd2dc; --soft: #f3f5f9; }
 html { font-family: "BookSans", "BookSansJP", sans-serif; color: var(--ink); font-size: 9.8pt; }
 body { line-height: 1.4; }
-h1 { font-size: 20pt; text-align: center; line-height: 1.25; margin: 25mm 0 4mm; padding-bottom: 3mm; border-bottom: 1.6pt solid var(--red); color: var(--accent); }
+h1 { font-size: 20pt; text-align: center; line-height: 1.25; margin: 4mm 0 4mm; padding-bottom: 3mm; border-bottom: 1.6pt solid var(--red); color: var(--accent); }
 h1 .subtitle { display: block; margin-top: 2mm; font-size: 12pt; font-weight: 400; color: #6b7685; }
 h1.part { font-size: 15pt; margin: 0 0 6mm; break-before: page; break-after: avoid; border-bottom-color: var(--accent); }
 h2 { font-size: 14pt; color: var(--accent); margin: 0 0 4mm; padding: 2mm 0 2mm 3mm; background: var(--soft); border-left: 3pt solid var(--red); break-before: page; break-after: avoid; }

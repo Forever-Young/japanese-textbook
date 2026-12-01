@@ -16,9 +16,10 @@ function Header(header)
     }
   end
   local timestamp = assert(os.getenv('JAPANESE_BOOK_BUILT_AT'), 'Missing build timestamp')
+  local version = assert(os.getenv('REFERENCE_VERSION'), 'Missing build version')
   return {
     header,
-    pandoc.Div({pandoc.Para({pandoc.Str('Создано: ' .. timestamp)})},
+    pandoc.Div({pandoc.Para({pandoc.Str('Версия ' .. version .. ' · ' .. timestamp)})},
       pandoc.Attr('', {'build-timestamp'}))
   }
 end

@@ -2,12 +2,13 @@
 """Build the multi-page site: start page, one page per section, and all.html."""
 import hashlib
 import html
-import json
 import os
 import re
 import subprocess
 import sys
 from pathlib import Path
+
+from site_search import full_text_search, section_search
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]).resolve()
@@ -16,7 +17,7 @@ BUILT_DATE = sys.argv[3]
 JA_DIR = Path(sys.argv[4]).resolve() if len(sys.argv) > 4 else None
 # Version of everything that affects the look and the search index; it goes into asset URLs
 # because GitHub Pages caches every file for 10 minutes and its headers cannot be changed.
-ASSET_V = hashlib.sha1(b"".join(p.read_bytes() for p in (ROOT / "site.css", Path(os.environ["BOOK"]), ROOT / "scripts" / "build-site.py"))).hexdigest()[:8]
+ASSET_V = hashlib.sha1(b"".join(p.read_bytes() for p in (ROOT / "site.css", Path(os.environ["BOOK"]), ROOT / "scripts" / "build-site.py", ROOT / "build-site.sh", ROOT / "scripts/site_search.py"))).hexdigest()[:8]
 SITE_TITLE = "Японский с нуля: учебник до уровня N5 (A1–A2)"
 SHORT_TITLE = "Японский с нуля"
 
@@ -117,70 +118,7 @@ def sidebar(sections, current: int | None) -> str:
 </nav>"""
 
 
-PF_OPTS = """{ element: '#search', mergeIndex: [{ bundlePath: new URL('pagefind-ja-@V@/', document.baseURI).pathname, language: 'ja' }], showImages: false, showSubResults: true, resetStyles: false,
-      translations: { placeholder: 'Поиск', clear_search: 'Очистить', load_more: 'Ещё результаты',
-        search_label: 'Поиск по учебнику', filters_label: 'Фильтры', zero_results: 'Ничего не найдено: [SEARCH_TERM]',
-        many_results: '[COUNT] результатов: [SEARCH_TERM]', one_result: '[COUNT] результат: [SEARCH_TERM]',
-        alt_search: 'Ничего не найдено по [SEARCH_TERM]. Показаны результаты по [DIFFERENT_TERM]',
-        search_suggestion: 'Ничего не найдено по [SEARCH_TERM]. Попробуйте:', searching: 'Ищу [SEARCH_TERM]…' }@EXTRA@ }"""
-
-SIDE_JS = """<script src="pagefind-@V@/pagefind-ui.js" onerror="void 0"></script>
-<script>
-(function () {
-  var b = document.body;
-  var btn = document.querySelector('.menu-btn');
-  var scrim = document.querySelector('.scrim');
-  if (btn) btn.addEventListener('click', function () { b.classList.toggle('nav-open'); });
-  if (scrim) scrim.addEventListener('click', function () { b.classList.remove('nav-open'); });
-  var cur = document.querySelector('#sidebar [aria-current="page"]');
-  var side = document.getElementById('sidebar') || document.querySelector('.start');
-  var sc = document.querySelector('.toc-scroll');
-  if (cur && sc && cur.closest('.toc-list')) sc.scrollTop = Math.max(0, cur.offsetTop - sc.clientHeight / 3);
-  if (window.PagefindUI) {
-    new PagefindUI(@OPTS@);
-    var inp = document.querySelector('#search input');
-    var box = document.getElementById('search');
-    function upd() { side.classList.toggle('searching', !!inp && inp.value.trim() !== ''); }
-    if (inp) inp.addEventListener('input', upd);
-    box.addEventListener('click', function () { setTimeout(upd, 0); });
-  } else {
-    var s = document.getElementById('search'); if (s) s.remove();
-  }
-})();
-</script>"""
-SIDE_JS = SIDE_JS.replace("@OPTS@", PF_OPTS.replace("@EXTRA@", "")).replace("@V@", ASSET_V)
-
-ALL_JS = """<script src="pagefind-@V@/pagefind-ui.js" onerror="void 0"></script>
-<script>
-(function () {
-  if (!window.PagefindUI) { var s = document.getElementById('search'); if (s) s.remove(); return; }
-  var ids = @IDS@;
-  function fix(u) {
-    var m = /([^\/#?]+)(?:\?[^#]*)?(?:#(.*))?$/.exec(u || '');
-    var frag = (m && m[2]) || (m && ids[m[1]]) || '';
-    return 'all.html' + (frag ? '#' + frag : '');
-  }
-  new PagefindUI(@OPTS@);
-  var wrap = document.querySelector('.all-search');
-  var pane = document.getElementById('search');
-  var saved = 0;
-  function collapse() { if (!wrap.classList.contains('collapsed')) { saved = pane.scrollTop; wrap.classList.add('collapsed'); } }
-  document.addEventListener('click', function (e) {
-    var t = e.target;
-    if (t.closest && t.closest('.pagefind-ui__search-clear') && wrap.contains(t)) {
-      wrap.classList.remove('collapsed'); pane.scrollTop = 0; saved = 0; return;
-    }
-    if (!wrap.contains(t) || (t.closest && t.closest('.pagefind-ui__result-link'))) collapse();
-  });
-  wrap.addEventListener('focusin', function (e) {
-    if (e.target.tagName === 'INPUT') { wrap.classList.remove('collapsed'); pane.scrollTop = saved; }
-  });
-  wrap.addEventListener('input', function () { wrap.classList.remove('collapsed'); pane.scrollTop = 0; saved = 0; });
-})();
-</script>"""
-PF_PROCESS = """,
-      processResult: function (r) { r.url = fix(r.url); (r.sub_results || []).forEach(function (x) { x.url = fix(x.url); }); return r; }"""
-ALL_JS = ALL_JS.replace("@OPTS@", PF_OPTS.replace("@EXTRA@", PF_PROCESS))
+SIDE_JS = section_search(ASSET_V, "ja")
 
 
 def section_page(sections, idx: int, fragment: str) -> str:
@@ -277,7 +215,7 @@ def main() -> None:
         parts.append(whole[pos:m.start()] + tag)
         pos = m.end()
     whole = "".join(parts) + whole[pos:]
-    script = ALL_JS.replace("@IDS@", json.dumps(sec_ids)).replace("@V@", ASSET_V)
+    script = full_text_search(ASSET_V, "ja", sec_ids)
     body = f"""{THEME}
 <p class="crumbs noprint"><a href="./">← На главную</a></p>
 <div class="noprint all-search"><div id="search"></div></div>
