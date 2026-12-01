@@ -2,11 +2,14 @@
 """Build the multi-page site: start page, one page per section, and all.html."""
 import hashlib
 import html
+import json
 import os
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
+from urllib.parse import quote
 
 from site_search import full_text_search, section_search
 
@@ -20,6 +23,12 @@ JA_DIR = Path(sys.argv[4]).resolve() if len(sys.argv) > 4 else None
 ASSET_V = hashlib.sha1(b"".join(p.read_bytes() for p in (ROOT / "site.css", Path(os.environ["BOOK"]), ROOT / "scripts" / "build-site.py", ROOT / "build-site.sh", ROOT / "scripts/site_search.py"))).hexdigest()[:8]
 SITE_TITLE = "Японский с нуля: учебник до уровня N5 (A1–A2)"
 SHORT_TITLE = "Японский с нуля"
+DOMAIN = "japanese.f-y.name"
+BASE_URL = f"https://{DOMAIN}/"
+BOOK_NAME = "Japanese textbook"
+DESCRIPTION = ("Учебник японского языка с нуля до уровня N5 (A1–A2) на русском: звуки и письмо, хирагана и катакана, "
+               "первые фразы, глаголы и прилагательные, кандзи с порядком черт, японский на практике. "
+               "Читайте онлайн, скачивайте PDF и EPUB.")
 
 
 def pandoc(md: str, lua: bool = False) -> str:
@@ -73,14 +82,40 @@ HEAD = read("site-head.html")
 THEME = read("site-theme.html")
 
 
-def document(title: str, body: str, css_class: str = "") -> str:
+def meta_description(fragment: str, limit: int = 155) -> str:
+    """First paragraph of a section as plain text, cut at a word boundary."""
+    m = re.search(r"<p[ >].*?</p>", fragment, re.S)
+    text = html.unescape(re.sub(r"<[^>]+>", "", m.group(0))) if m else ""
+    text = re.sub(r"\s+", " ", text).strip()
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:—-") + "…"
+
+
+def seo_head(title: str, description: str, path: str, noindex: bool = False, kind: str = "article") -> str:
+    url = BASE_URL + path
+    d, t = html.escape(description, quote=True), html.escape(title, quote=True)
+    robots = '<meta name="robots" content="noindex, follow">\n' if noindex else ""
+    return f"""{robots}<meta name="description" content="{d}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="{kind}">
+<meta property="og:site_name" content="{html.escape(SHORT_TITLE, quote=True)}">
+<meta property="og:title" content="{t}">
+<meta property="og:description" content="{d}">
+<meta property="og:url" content="{url}">
+<meta property="og:locale" content="ru_RU">
+<meta name="twitter:card" content="summary">
+"""
+
+
+def document(title: str, body: str, css_class: str = "", seo: str = "") -> str:
     return f"""<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<link rel="stylesheet" href="site.css?v={ASSET_V}">
+{seo}<link rel="stylesheet" href="site.css?v={ASSET_V}">
 {HEAD}
 </head>
 <body class="{css_class}">
@@ -142,7 +177,36 @@ def section_page(sections, idx: int, fragment: str) -> str:
 </main>
 </div>
 {SIDE_JS}"""
-    return document(f"{heading} — {SHORT_TITLE}", body, "paged")
+    title = f"{heading} — {SHORT_TITLE}"
+    seo = seo_head(title, meta_description(fragment) or DESCRIPTION, page_name(n))
+    return document(title, body, "paged", seo)
+
+
+def write_crawler_files(sections, book: str) -> None:
+    """robots.txt, sitemap.xml and llms.txt for search engines and AI assistants."""
+    lastmod = datetime.strptime(BUILT_DATE, "%d.%m.%Y").strftime("%Y-%m-%d")
+    pages = [""] + [page_name(n) for _, n, _, _ in sections]
+    urls = "\n".join(f"  <url><loc>{BASE_URL}{p}</loc><lastmod>{lastmod}</lastmod></url>" for p in pages)
+    (OUT / "sitemap.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}\n</urlset>\n', encoding="utf-8")
+    (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE_URL}sitemap.xml\n", encoding="utf-8")
+
+    lines = [f"# {SITE_TITLE}", "", f"> {DESCRIPTION}", "",
+             "Учебник на русском языке; японские примеры сопровождаются переводом. "
+             "Учебник подготовлен с помощью искусственного интеллекта и может содержать ошибки.", "",
+             "## Скачать", "",
+             f"- [PDF]({BASE_URL}{book}.pdf)",
+             f"- [EPUB]({BASE_URL}{book}.epub)",
+             f"- [Весь текст на одной странице]({BASE_URL}all.html)", ""]
+    last = None
+    for part, n, heading, _ in sections:
+        if part != last:
+            lines += ["", f"## {part}", ""] if last is not None else [f"## {part}", ""]
+            last = part
+        label = heading if re.match(rf"{n}\.\s", heading) else f"{n}. {heading}"
+        lines.append(f"- [{label}]({BASE_URL}{page_name(n)})")
+    (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -196,7 +260,24 @@ def main() -> None:
 {toc}
 </div>
 {SIDE_JS}"""
-    (OUT / "index.html").write_text(document(SITE_TITLE, body, "start-page"), encoding="utf-8")
+    book = quote(BOOK_NAME, safe="")
+    ld = json.dumps({
+        "@context": "https://schema.org",
+        "@graph": [
+            {"@type": "WebSite", "@id": BASE_URL + "#site", "url": BASE_URL, "name": SHORT_TITLE,
+             "inLanguage": "ru", "description": DESCRIPTION},
+            {"@type": "Book", "name": SITE_TITLE, "url": BASE_URL, "inLanguage": "ru",
+             "about": {"@type": "Language", "name": "Japanese"},
+             "bookFormat": "https://schema.org/EBook", "isPartOf": {"@id": BASE_URL + "#site"},
+             "workExample": [
+                 {"@type": "Book", "bookFormat": "https://schema.org/EBook", "encodingFormat": "application/epub+zip",
+                  "url": f"{BASE_URL}{book}.epub"},
+                 {"@type": "Book", "bookFormat": "https://schema.org/EBook", "encodingFormat": "application/pdf",
+                  "url": f"{BASE_URL}{book}.pdf"}]},
+        ],
+    }, ensure_ascii=False).replace("</", "<\\/")
+    seo = seo_head(SITE_TITLE, DESCRIPTION, "", kind="website") + f'<script type="application/ld+json">{ld}</script>\n'
+    (OUT / "index.html").write_text(document(SITE_TITLE, body, "start-page", seo), encoding="utf-8")
 
     # everything on one page
     whole = pandoc(text, lua=True)
@@ -223,7 +304,10 @@ def main() -> None:
 {whole}
 {script}"""
     (OUT / "all.html").write_text(
-        document(f"{SITE_TITLE} (одной страницей)", body, "all-page"), encoding="utf-8")
+        document(f"{SITE_TITLE} (одной страницей)", body, "all-page",
+                 seo_head(f"{SITE_TITLE} (одной страницей)", DESCRIPTION, "all.html", noindex=True)), encoding="utf-8")
+
+    write_crawler_files(sections, book)
     (OUT / ".asset-v").write_text(ASSET_V)
     print(f"Created {len(sections)} section pages, index.html and all.html in {OUT}")
 
