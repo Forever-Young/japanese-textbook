@@ -32,4 +32,4 @@ python3 scripts/check-books.py     # проверка EPUB (XHTML, шрифты,
 ## Лицензия
 
 Текст, скрипты и стили — MIT No Attribution (`LICENSE`), кроме схем порядка черт (CC BY-SA 3.0) и шрифтов (OFL).
-Учебник подготовлен с помощью искусственного интеллекта и может содержать ошибки: носитель языка текст не проверял. Если нашли ошибку, [сообщите о ней](https://github.com/Forever-Young/japanese-textbook/issues).
+Учебник подготовлен с помощью искусственного интеллекта и может содержать ошибки: носитель языка текст не проверял. Если нашли ошибку, напишите на [support+japanese@f-y.name](mailto:support+japanese@f-y.name) или сообщите о ней в [issues](https://github.com/Forever-Young/japanese-textbook/issues).
