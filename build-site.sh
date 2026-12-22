@@ -8,6 +8,7 @@ BUILT_DATE="$(TZ=Europe/Madrid date '+%d.%m.%Y')"
 rm -rf "$OUTDIR"
 mkdir -p "$OUTDIR/assets"
 cp "$ROOT/site.css" "$OUTDIR/site.css"
+cp "$ROOT/winter.css" "$ROOT/winter.js" "$OUTDIR/"
 cp "$ROOT/Japanese textbook.pdf" "$ROOT/Japanese textbook.epub" "$OUTDIR/" 2>/dev/null || true
 cp "$ROOT/favicon.svg" "$ROOT/favicon-48.png" "$ROOT/apple-touch-icon.png" "$OUTDIR/"
 cp "$ROOT/og-image.png" "$OUTDIR/"

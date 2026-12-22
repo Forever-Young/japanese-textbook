@@ -20,7 +20,7 @@ BUILT_DATE = sys.argv[3]
 JA_DIR = Path(sys.argv[4]).resolve() if len(sys.argv) > 4 else None
 # Version of everything that affects the look and the search index; it goes into asset URLs
 # because GitHub Pages caches every file for 10 minutes and its headers cannot be changed.
-ASSET_V = hashlib.sha1(b"".join(p.read_bytes() for p in (ROOT / "site.css", Path(os.environ["BOOK"]), ROOT / "scripts" / "build-site.py", ROOT / "build-site.sh", ROOT / "scripts/site_search.py"))).hexdigest()[:8]
+ASSET_V = hashlib.sha1(b"".join(p.read_bytes() for p in (ROOT / "site.css", ROOT / "winter.css", ROOT / "winter.js", Path(os.environ["BOOK"]), ROOT / "scripts" / "build-site.py", ROOT / "build-site.sh", ROOT / "scripts/site_search.py"))).hexdigest()[:8]
 SITE_TITLE = "Японский с нуля: учебник до уровня N5 (A1–A2)"
 SHORT_TITLE = "Японский с нуля"
 DOMAIN = "japanese.f-y.name"
@@ -119,10 +119,12 @@ def document(title: str, body: str, css_class: str = "", seo: str = "") -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 {seo}<link rel="stylesheet" href="site.css?v={ASSET_V}">
+<link rel="stylesheet" href="winter.css?v={ASSET_V}">
 {HEAD}
 </head>
 <body class="{css_class}">
 {body}
+<script src="winter.js?v={ASSET_V}"></script>
 </body>
 </html>
 """
