@@ -47,6 +47,8 @@ tbody tr:nth-child(even) { background: #fafbfd; }
 /* Callouts */
 .culture, .note, .warn, .recap, .cando, .exercise { margin: 3mm 0 4mm; padding: 1mm 4mm; break-inside: avoid; }
 .culture { background: #fbf4e7; border-left: 2.5pt solid #c98a2b; }
+.drill { break-after: avoid; border-left: 2.5pt solid #cbd4de; padding: 1pt 5pt; margin: 2mm 0 3mm; font-size: 9pt; break-inside: avoid; }
+.drill p { margin: 0; }
 .note { background: #eef3fa; border-left: 2.5pt solid #5b7fb3; }
 .warn { background: #fdeeee; border-left: 2.5pt solid var(--red); }
 .recap { background: #eef7f0; border-left: 2.5pt solid #4e9a63; }

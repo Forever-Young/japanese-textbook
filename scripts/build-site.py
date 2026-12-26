@@ -32,7 +32,7 @@ DESCRIPTION = ("Учебник японского языка с нуля до у
 
 
 def pandoc(md: str, lua: bool = False) -> str:
-    cmd = ["pandoc", "--from=markdown", "--to=html5", "--wrap=none", f"--lua-filter={ROOT / 'filters' / 'kana.lua'}", f"--lua-filter={ROOT / 'filters' / 'exercise-keys.lua'}", f"--lua-filter={ROOT / 'filters' / 'ruby.lua'}"]
+    cmd = ["pandoc", "--from=markdown", "--to=html5", "--wrap=none", f"--lua-filter={ROOT / 'filters' / 'kana.lua'}", f"--lua-filter={ROOT / 'filters' / 'exercise-keys.lua'}", f"--lua-filter={ROOT / 'filters' / 'ruby.lua'}", f"--lua-filter={ROOT / 'filters' / 'drill-links-web.lua'}"]
     if lua:
         cmd.append(f"--lua-filter={ROOT / 'filters' / 'build-timestamp.lua'}")
     return subprocess.run(cmd, input=md, capture_output=True, text=True, check=True).stdout
@@ -84,6 +84,8 @@ THEME = read("site-theme.html")
 
 def meta_description(fragment: str, limit: int = 155) -> str:
     """First paragraph of a section as plain text, cut at a word boundary."""
+    # Skip the drill links: they are not the section's text.
+    fragment = re.sub(r'<div class="drill">.*?</div>', "", fragment, flags=re.S)
     m = re.search(r"<p[ >].*?</p>", fragment, re.S)
     text = html.unescape(re.sub(r"<[^>]+>", "", m.group(0))) if m else ""
     text = re.sub(r"\s+", " ", text).strip()

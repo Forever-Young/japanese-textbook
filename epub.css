@@ -21,6 +21,7 @@ tr { page-break-inside: avoid; }
 nav#toc ol { list-style: none; padding-left: 0.5em; }
 .culture, .note, .warn, .recap, .cando, .exercise { margin: 0.8em 0; padding: 0 0.7em; }
 .culture { background: #fbf4e7; border-left: 4px solid #c98a2b; }
+.drill { border-left: 4px solid #cbd4de; padding: 0 0.6em; margin: 0.8em 0; }
 .note { background: #eef3fa; border-left: 4px solid #5b7fb3; }
 .warn { background: #fdeeee; border-left: 4px solid #c0392b; }
 .recap { background: #eef7f0; border-left: 4px solid #4e9a63; }

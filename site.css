@@ -40,6 +40,8 @@ header#title-block-header { display: none; }
 .projects a { text-decoration: none; }
 .projects a:hover { text-decoration: underline; }
 .lead { text-align: center; max-width: 42rem; margin: 1.2rem auto 0; }
+.drill { border-left: 4px solid var(--line); padding: .1rem 1rem; margin: 1rem 0; font-size: .95rem; }
+.drill p { margin: .45rem 0; }
 .warn { background: #fdeaea; border-left: 4px solid #c0392b; padding: .1rem 1rem; margin: 1rem 0; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .warn { background: #3a1d1d; } }
 :root[data-theme="dark"] .warn { background: #3a1d1d; }
