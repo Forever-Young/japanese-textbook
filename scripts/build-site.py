@@ -181,6 +181,7 @@ def section_page(sections, idx: int, fragment: str) -> str:
 <p class="crumbs"><a href="./">{SHORT_TITLE}</a> · {html.escape(part)}</p>
 {fragment}
 <nav class="pager" aria-label="Соседние главы">{prev_link}{next_link}</nav>
+{read("site-footer.html").strip()}
 </main>
 </div>
 {SIDE_JS}"""
@@ -265,6 +266,7 @@ def main() -> None:
 <div id="search"></div>
 <h2 class="start-toc">Главы</h2>
 {toc}
+{read("site-footer.html").strip()}
 </div>
 {SIDE_JS}"""
     book = quote(BOOK_NAME, safe="")
